@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const app = express();
 
@@ -7,9 +9,10 @@ app.use(express.json());
 let todos = [
   { id: 1, task: 'Learn Node.js', completed: false },
   { id: 2, task: 'Build CRUD API', completed: true },
-  { id: 3, task: 'Build CRUD API', completed: false },
+  { id: 3, task: 'Practice Express.js', completed: false },
   { id: 4, task: 'Build CRUD API', completed: true },
 ];
+
 // GET All – Read all todos
 app.get('/todos', (req, res) => {
   res.status(200).json(todos);
@@ -23,7 +26,12 @@ app.get('/todos/completed', (req, res) => {
 
 // GET Single – Read one todo by ID
 app.get('/todos/:id', (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ message: 'Invalid todo ID' });
+  }
+
   const todo = todos.find((t) => t.id === id);
 
   if (!todo) {
@@ -33,12 +41,20 @@ app.get('/todos/:id', (req, res) => {
   res.status(200).json(todo);
 });
 
-// POST New – Create a todo
+// POST – Create a new todo
 app.post('/todos', (req, res) => {
   const { task, completed = false } = req.body;
 
   if (!task || typeof task !== 'string') {
-    return res.status(400).json({ message: 'A valid task is required' });
+    return res.status(400).json({
+      message: 'A valid task is required',
+    });
+  }
+
+  if (typeof completed !== 'boolean') {
+    return res.status(400).json({
+      message: 'Completed must be true or false',
+    });
   }
 
   const newTodo = {
@@ -52,53 +68,74 @@ app.post('/todos', (req, res) => {
   res.status(201).json(newTodo);
 });
 
-// PATCH Update – Update a todo
+// PATCH – Update an existing todo
 app.patch('/todos/:id', (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ message: 'Invalid todo ID' });
+  }
+
   const todo = todos.find((t) => t.id === id);
 
   if (!todo) {
-    return res.status(404).json({ message: 'Todo not found' });
+    return res.status(404).json({
+      message: 'Todo not found',
+    });
   }
 
   const { task, completed } = req.body;
 
-  if (task !== undefined && typeof task !== 'string') {
-    return res.status(400).json({ message: 'Task must be a string' });
+  if (task !== undefined && (typeof task !== 'string' || !task.trim())) {
+    return res.status(400).json({
+      message: 'Task must be a non-empty string',
+    });
   }
 
   if (completed !== undefined && typeof completed !== 'boolean') {
-    return res.status(400).json({ message: 'Completed must be a boolean' });
+    return res.status(400).json({
+      message: 'Completed must be true or false',
+    });
   }
 
-  Object.assign(todo, { task, completed });
+  if (task !== undefined) todo.task = task;
+  if (completed !== undefined) todo.completed = completed;
 
   res.status(200).json(todo);
 });
 
-// DELETE Remove – Delete a todo
+// DELETE – Remove a todo
 app.delete('/todos/:id', (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ message: 'Invalid todo ID' });
+  }
+
   const initialLength = todos.length;
 
   todos = todos.filter((t) => t.id !== id);
 
   if (todos.length === initialLength) {
-    return res.status(404).json({ error: 'Todo not found' });
+    return res.status(404).json({
+      message: 'Todo not found',
+    });
   }
 
   res.status(204).send();
 });
 
-// Error-handling middleware
+// Handle invalid JSON and other errors
 app.use((err, req, res, next) => {
-  console.error(err);
+  console.error(err.message);
 
-  res.status(500).json({ error: 'Server error!' });
+  res.status(err.status || 500).json({
+    error: err.status === 400 ? 'Invalid JSON request body' : 'Server error!',
+  });
 });
 
 // Start server
-const PORT = process.env.PORT || 3002;
+const PORT = process.env.PORT || 4000;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
