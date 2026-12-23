@@ -11,9 +11,18 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.3.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10"
-  }
+    "nodemon": "^3.1.14"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dogunro/week3-crud-todo-api.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Dogunro/week3-crud-todo-api/issues"
+  },
+  "homepage": "https://github.com/Dogunro/week3-crud-todo-api#readme"
 }
